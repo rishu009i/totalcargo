@@ -81,6 +81,21 @@ export function Calculator({compare,route,change,plan,update,choose,switchTab}:{
     </form>
   </>
 }
+const localKey=(ref:string)=>"totalcargo.receipt."+ref;
+const temporary=new Map<string, Receipt>();
+
+function loadReceipt(ref:string) {
+  const inMemory=temporary.get(ref);
+  if(inMemory)return inMemory;
+  if(!/^TC[A-F0-9]{12}$/.test(ref))return;
+  try{
+    const receipt=JSON.parse(localStorage.getItem(localKey(ref))||"null");
+    if(receipt?.reference===ref && receipt.local===true && typeof receipt.status==="string"
+      && ["Quote","Enquiry","Contact"].includes(receipt.kind) && Number.isFinite(receipt.createdAt))
+      return receipt as Receipt;
+  }catch{/* Browser storage is optional. */}
+}
+
 function useRequest(done:Success){
   const [busy,wait]=useState(false);
   const [error,fail]=useState("");
@@ -91,7 +106,13 @@ function useRequest(done:Success){
       const res=await fetch("/api/requests",{method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({...Object.fromEntries(new FormData(form)), ...values})});
       const data=await res.json() as Receipt & {error?:string};
-      if(!res.ok)fail(data.error||"Check your details and try again.");else done(data);
+      if(!res.ok){fail(data.error||"Check your details and try again.");return}
+      if(data.local) {
+        temporary.set(data.reference,data);
+        try {localStorage.setItem(localKey(data.reference),JSON.stringify(data))}
+        catch {/* Retain this reference for this tab when storage is disabled. */}
+      }
+      done(data);
     }catch{fail("We could not reach Totalcargo. Check your connection and try again.")}
     finally{wait(false)}
   }
@@ -110,7 +131,7 @@ function Contacts({company=false}:{company?:boolean}){
 
 function Save({error,busy,children}:{error:string;busy:boolean;children:ReactNode}){
  return <>
-   <p className="disclaimer"><Info size={16}/>Demo form. Use sample details. Requests are saved here without contacting a dispatcher.</p>
+   <p className="disclaimer"><Info size={16}/>Demo form. Use sample details. No message will be sent to a dispatcher.</p>
    {error&&<div className="error" role="alert">{error}</div>}
    <button className="primary" type="submit" disabled={busy}>{busy?<><LoaderCircle className="spin" size={20}/>Saving…</>:children}</button>
  </>
@@ -178,9 +199,9 @@ export function ThankYou({receipt,track}:{receipt:Receipt;track:()=>void}){
  return <div className="success">
    <CircleCheck size={56} color="#0aa37d"/>
    <h2>{receipt.kind==="Quote"?"Quote request saved":receipt.kind==="Enquiry"?"Enquiry saved":"Message saved"}</h2>
-   <p>Keep your reference number to check the status in Tracking.</p>
+   <p>Keep your reference number to check the status in Tracking{receipt.local?" on this browser":""}.</p>
    <div className="ref-number">{receipt.reference}<button onClick={()=>navigator.clipboard.writeText(receipt.reference).then(()=>copy(true)).catch(()=>window.prompt("Copy your reference",receipt.reference))} aria-label="Copy reference number">{copied?<Check/>:<Clipboard size={20}/>}</button></div>
-   <p className="disclaimer">This demo saved your request. No booking was made or message sent externally.</p>
+   <p className="disclaimer">This demo saved your reference. No booking was made or message sent externally.</p>
    <button className="primary" onClick={track}>Check status</button>
  </div>
 }
@@ -192,6 +213,8 @@ export function Tracking({id,back}:{id:string;back:()=>void}){
  const [error,fail]=useState("");
  useEffect(()=>{
    if(sample)return;
+   const receipt=loadReceipt(key);
+   if(receipt){update(receipt);return}
    const controller=new AbortController();
    fetch("/api/requests?ref="+encodeURIComponent(key),{signal:controller.signal,cache:"no-store"}).then(async res=>{
       if(!res.ok){fail(res.status===404?"No matching reference. Check the number and try again.":"Tracking is unavailable. Please try again.");return}

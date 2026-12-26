@@ -1,6 +1,4 @@
-import { getDb } from "@/db";
-import { requests } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { findRequest, saveRequest } from "#request-store";
 import { z } from "zod";
 import { indiaDate, services, vehicles } from "../../catalog";
 
@@ -41,8 +39,7 @@ export async function POST(request: Request) {
   const kind=body.data.kind;
   const result={reference, kind, createdAt:Date.now(), status:kind==="Quote"?"Quote requested":"Message received"};
   try {
-    await getDb().insert(requests).values({...result,details:JSON.stringify(body.data)});
-    return json(result,201);
+    return json(await saveRequest(result, body.data),201);
   } catch {
     return json({error:"We could not save your request. Please try again."},503);
   }
@@ -53,9 +50,7 @@ export async function GET(request:Request) {
   if(!/^TC[A-F0-9]{12}$/.test(reference))return json({error:"Reference not found."},404);
   try{
     // The reference permits a status check only. Never return personal or address data.
-    const row=await getDb().select({reference:requests.reference,kind:requests.kind,createdAt:requests.createdAt,status:requests.status})
-      .from(requests).where(eq(requests.reference,reference)).get();
+    const row=await findRequest(reference);
     return row ? json(row) : json({error:"Reference not found."},404);
   }catch{return json({error:"Tracking is temporarily unavailable. Please retry."},503);}
 }
-

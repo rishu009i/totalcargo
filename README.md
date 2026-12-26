@@ -8,7 +8,21 @@ The landing page features a moving freight train, a suspended cargo container an
 
 <br clear="all">
 
-## Run locally
+## Run the Vercel version
+
+The Vercel configuration uses Next.js. With Node.js 24 and npm, run
+
+```sh
+npm ci
+npm run build:vercel
+npm run start:vercel
+```
+
+Open [localhost:3000](http://localhost:3000). For development, use `npm run dev:vercel`.
+
+Import this repository into Vercel with the Next.js preset. Connect a private Vercel Blob store to enable shared lookup of demo receipts. Keep the storage token in the project environment. The Vercel app saves only the reference, request type, time and status. Without a store, demo references are kept in the same browser. No form contact details are retained by the Vercel demo.
+
+## Run the Cloudflare version locally
 
 Use Node.js 24 and npm. In the project folder, run
 
@@ -54,6 +68,6 @@ The production build runs locally at [localhost:8787](http://127.0.0.1:8787).
 
 ## Demo limits
 
-Rates and distances are illustrative. Saved requests stay in the configured database. The demo does not dispatch trucks, contact a carrier, send messages or provide live GPS data. The public source contains an empty database migration and a local placeholder for the D1 binding.
+Rates and distances are illustrative. The Cloudflare version saves requests in its configured D1 database. The demo does not dispatch trucks, contact a carrier, send messages or provide live GPS data. The public source contains an empty database migration and a local placeholder for the D1 binding.
 
 For a live service, configure your own database, access controls, rate card, contact channels and tracking provider before accepting customer information.
