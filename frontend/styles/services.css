@@ -1,0 +1,179 @@
+/* Flexbox gallery with native touch scrolling. */
+.services {
+  padding-block: clamp(2.6rem, 3.65vw, 4.6rem) var(--space);
+  --card-gap: clamp(1rem, 1.6vw, 1.6rem);
+}
+.deck-head,
+.steps-controls,
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.deck-head {
+  margin-bottom: clamp(1.25rem, 1.75vw, 2rem);
+}
+.steps-controls .round {
+  color: var(--blue);
+  border-color: #b9cdef;
+  background: white;
+}
+.steps-controls .round:disabled {
+  color: #586b89;
+  border-color: #c5d1e2;
+  opacity: 0.62;
+}
+.steps-controls .round:hover:not(:disabled) {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.lane {
+  display: flex;
+  position: relative;
+  gap: var(--card-gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 1rem 0.6rem 2rem;
+  scroll-padding-inline: 0.6rem;
+  margin: -1rem -0.6rem -2rem;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.lane::-webkit-scrollbar {
+  display: none;
+}
+.freight-card {
+  flex: 0 0 calc((100% - 3 * var(--card-gap)) / 4);
+  min-width: 0;
+  border-radius: 18px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: white;
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 11px #0f36690c;
+  transition:
+    background-color 0.27s,
+    color 0.27s,
+    transform 0.3s,
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.card-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.73;
+  position: relative;
+  overflow: hidden;
+  background-color: #eaf2fc;
+}
+.service-photo {
+  position: absolute;
+  display: block;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background-size: 201% 201%;
+  background-repeat: no-repeat;
+  transition: transform 0.48s cubic-bezier(0.15, 0.62, 0.2, 1);
+}
+.card-info {
+  padding: 0 clamp(1rem, 1.42vw, 1.62rem) 1.38rem;
+  width: 100%;
+}
+.card-icon {
+  position: relative;
+  background: var(--blue);
+  color: #fff;
+  border: 3px solid white;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  margin-top: -1.55rem;
+  margin-bottom: 1rem;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.card-title {
+  font-size: clamp(1.1rem, 1.4vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.23;
+  gap: 0.25rem;
+}
+.card-title svg {
+  color: var(--blue);
+  transition:
+    color 0.25s,
+    transform 0.3s;
+}
+.card-detail {
+  display: block;
+  margin: 0.58rem 0 0;
+  line-height: 1.5;
+  font-size: clamp(0.94rem, 1.06vw, 1.05rem);
+  color: var(--gray);
+  transition: color 0.25s;
+}
+.ship {
+  background: var(--navy);
+  color: white;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.8rem;
+}
+.ship span:first-of-type {
+  font: 700 1.7rem/1.2 var(--display);
+  letter-spacing: -0.04em;
+}
+.ship span:last-child {
+  display: inline-flex;
+  gap: 0.65rem;
+  align-items: center;
+  font-weight: 700;
+}
+.freight-card:focus-visible,
+.freight-card:active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--blue);
+}
+.freight-card:is(:focus-visible, :active) :is(.card-detail, .card-title svg) {
+  color: white;
+}
+@media (hover: hover) {
+  .freight-card:hover {
+    background: var(--accent);
+    border-color: var(--blue);
+    transform: translateY(-6px);
+    color: white;
+    box-shadow: 0 16px 24px -11px #0a4fba60;
+  }
+  .freight-card:hover .card-detail {
+    color: #f1f7ff;
+  }
+  .freight-card:hover .card-icon {
+    background: white;
+    color: var(--blue);
+  }
+  .freight-card:hover .card-title svg {
+    color: white;
+    transform: translate(2px, -2px);
+  }
+  .freight-card:hover .service-photo {
+    transform: translateY(-50%) scale(1.08);
+  }
+}

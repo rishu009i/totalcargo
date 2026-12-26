@@ -1,0 +1,218 @@
+/* Freight journey */
+.process-content {
+  align-items: stretch;
+  gap: 7%;
+  padding-block: var(--space);
+}
+.how {
+  isolation: isolate;
+  background: var(--navy);
+  color: white;
+  width: 48%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: clamp(2rem, 3.5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  --period: 30s;
+}
+.how p {
+  max-width: 19em;
+  color: white;
+}
+.railway,
+.contrast,
+.land img,
+.cliffs,
+.cliffs i,
+.cab,
+.headlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.railway {
+  z-index: -2;
+  transform: translate3d(0, var(--camera, 0), 0);
+}
+.land {
+  height: 100%;
+  width: max(100%, 151svh, 56rem);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  isolation: isolate;
+}
+.land img {
+  user-select: none;
+}
+.cliffs {
+  animation: journey var(--period) linear infinite;
+}
+.cliffs i,
+.cab,
+.sleepers i {
+  background: url(/assets/rail.webp) 50% 50%/100% 100% no-repeat;
+}
+.cliffs i:nth-child(2) {
+  top: 87%;
+  mask-image: linear-gradient(transparent, #000 13%);
+}
+@keyframes journey {
+  to {
+    transform: translate3d(0, -87%, 0);
+  }
+}
+.cab {
+  mask-image: linear-gradient(90deg, transparent 45%, #000 47.15%, #000 52.92%, transparent 55%);
+}
+.sleepers {
+  position: absolute;
+  left: 47.46%;
+  width: 5.1%;
+  top: 91.4%;
+  height: 8.7%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.sleepers i {
+  position: absolute;
+  animation: journey calc(var(--period) * 0.087) linear infinite;
+  inset: 0;
+  background-size: 1960.78% 1149.43%;
+  background-position: 50.01% bottom;
+}
+.sleepers i:nth-child(2) {
+  top: 87%;
+  bottom: -87%;
+  mask-image: linear-gradient(transparent, #000 14%);
+}
+.railway:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #000e 0%,
+    rgba(5, 7, 8, 0.32) 15%,
+    transparent 44%,
+    #0002 85%,
+    #0005
+  );
+}
+.contrast {
+  background:
+    radial-gradient(
+      ellipse at 50% 41%,
+      rgba(8, 11, 14, 0.22) 3%,
+      rgba(8, 11, 14, 0.1) 27%,
+      rgba(5, 7, 10, 0.45) 77%,
+      #05070999
+    ),
+    linear-gradient(90deg, #07070728 0%, transparent 43%, transparent 57%, #07070726);
+}
+.headlight {
+  background:
+    radial-gradient(ellipse 4% 8% at 50% 91%, #ffcf9277, transparent),
+    radial-gradient(ellipse 6% 11% at 50% 99%, #ffbf5b3d, transparent);
+  mix-blend-mode: screen;
+}
+.railway {
+  z-index: -1;
+}
+.railway:after {
+  background: linear-gradient(180deg, #081e3f22 10%, #071c3f6b 44%, #031531ed);
+}
+.land {
+  width: max(100%, 50rem);
+  left: 70%;
+}
+.process ol {
+  flex: 1;
+  list-style: none;
+  padding: 0.25rem 0;
+}
+.process li {
+  position: relative;
+  padding: 0 0 2rem 4.2rem;
+}
+.process li:last-child {
+  padding-bottom: 0;
+}
+.process li .caps {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--accent);
+  background: var(--mist);
+  width: 2.8rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.28s,
+    color 0.28s;
+}
+.process li:not(:last-child):before {
+  content: "";
+  position: absolute;
+  top: 2.8rem;
+  left: 1.35rem;
+  height: calc(100% - 2.8rem);
+  border-left: 2px dotted #bfd3ed;
+}
+.process li.lit .caps {
+  background: var(--blue);
+  color: white;
+}
+.process li h3 {
+  font-size: clamp(1.24rem, 1.65vw, 1.6rem);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.process li p {
+  margin-top: 0.44rem;
+  font-size: clamp(1rem, 1.12vw, 1.12rem);
+}
+.ticker {
+  overflow: hidden;
+  display: flex;
+  background: var(--blue);
+  color: white;
+  font: 700 clamp(1.3rem, 2.3vw, 2.45rem)/1.2 var(--display);
+  letter-spacing: -0.025em;
+  padding: 0.76em 0;
+}
+.ticker > div,
+.ticker span {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  flex: none;
+}
+.ticker i {
+  width: 0.29em;
+  height: 0.29em;
+  background: #ff9d2e;
+  border-radius: 50%;
+  margin: 0 1em;
+}
+.ticker > div {
+  animation: marquee 34s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.offscreen :is(.cliffs, .sleepers i),
+.site.paused * {
+  animation-play-state: paused !important;
+}

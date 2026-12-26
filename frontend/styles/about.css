@@ -1,0 +1,111 @@
+/* About */
+.about {
+  background: var(--mist);
+  overflow: clip;
+}
+.about-block,
+.figures,
+.process-content,
+.closeout,
+.footer-grid,
+.copyright {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.about-block {
+  gap: 5%;
+  position: relative;
+  padding-block: var(--space);
+}
+.about-copy {
+  width: 54%;
+  max-width: 39rem;
+}
+.about-copy p,
+.process p,
+.closeout p {
+  font-size: clamp(1rem, 1.2vw, 1.21rem);
+  margin-top: 1em;
+  color: var(--gray);
+}
+.about-copy .action,
+.how .start {
+  margin-top: 1.65rem;
+}
+.suspension {
+  position: absolute;
+  width: 40%;
+  right: 0;
+  height: 100%;
+  top: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.suspension:before {
+  content: "";
+  width: 84%;
+  aspect-ratio: 1;
+  position: absolute;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #d7e8ff, #e7f1ff);
+}
+.lower {
+  width: 71%;
+  position: relative;
+}
+.rig {
+  transform-origin: 50% -55%;
+  animation: sway 5.4s infinite ease-in-out alternate;
+}
+.rig img {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1.1rem 1.1rem #04245a2b);
+}
+.rig i {
+  position: absolute;
+  height: 90vh;
+  bottom: 96%;
+  background: linear-gradient(90deg, #5e708b, #a9b8c9, #384960);
+  width: clamp(2px, 0.19vw, 5px);
+  left: 14.6%;
+  transform-origin: bottom;
+  transform: rotate(-2deg);
+}
+.rig i + i {
+  left: 84.9%;
+  transform: rotate(2deg);
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+.figures {
+  border-top: 1px solid #c9daee;
+  padding-block: clamp(2.25rem, 4vw, 4.4rem);
+}
+.figures > div {
+  flex: 1;
+  text-align: center;
+  padding-inline: 0.35rem;
+}
+.figures > div + div {
+  border-left: 1px solid #c9daee;
+}
+.stat-num {
+  color: var(--blue);
+  font: 700 clamp(2.3rem, 3.9vw, 4.4rem)/1.15 var(--display);
+  letter-spacing: -0.047em;
+}
+.figures .caps {
+  font-size: clamp(0.95rem, 1.17vw, 1.22rem);
+  margin-top: 0.44em;
+}

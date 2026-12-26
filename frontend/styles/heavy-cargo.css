@@ -1,0 +1,85 @@
+/* Heavy freight */
+.crane {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: white;
+  background: var(--navy);
+}
+.crane img {
+  width: 100%;
+  height: 116%;
+  position: absolute;
+  left: 0;
+  top: -8%;
+  transform: translate3d(0, var(--shift, 0), 0);
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+.crane:before {
+  content: "";
+  inset: 0;
+  position: absolute;
+  background: linear-gradient(90deg, #052050df, rgba(1, 46, 113, 0.53) 42%, #11224608 76%);
+  z-index: -1;
+}
+.crane-copy {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.6rem;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(4rem, 6.5vw, 8rem);
+}
+.crane .action {
+  background: white;
+  color: var(--navy);
+}
+.crane .action:hover {
+  background: var(--mist);
+  color: var(--blue);
+}
+.quote-seal {
+  position: absolute;
+  right: 0;
+  top: 15%;
+  display: grid;
+  place-items: center;
+  width: clamp(6.4rem, 8.65vw, 10rem);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  color: white;
+  background: var(--blue);
+  transition:
+    transform 0.38s,
+    background 0.24s;
+}
+.seal-text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  animation: spin 24s linear infinite;
+}
+.seal-text text {
+  font:
+    700 12.5px Barlow,
+    Arial,
+    sans-serif;
+  letter-spacing: 3px;
+}
+.quote-seal > svg + svg {
+  width: 35%;
+  height: 35%;
+  transition: transform 0.37s ease;
+}
+.quote-seal:hover {
+  transform: scale(1.06);
+  background: var(--deep);
+}
+.quote-seal:hover > svg + svg {
+  transform: rotate(-45deg) scale(1.12);
+}

@@ -1,0 +1,56 @@
+/* Contact */
+footer {
+  background: var(--black);
+  color: white;
+}
+.closeout,
+.footer-grid,
+.copyright {
+  gap: 1.3rem;
+}
+.closeout {
+  padding-block: clamp(3rem, 5.5vw, 6rem);
+}
+.closeout p {
+  margin-top: 0.65rem;
+  color: #c5d4ec;
+}
+.footer-grid {
+  border-block: 1px solid #ffffff29;
+  padding: 2.2rem 0;
+}
+footer .brand-word b {
+  color: #74baff;
+}
+footer .byline,
+footer .foot-links {
+  color: #dae8ff;
+}
+.foot-links {
+  gap: clamp(0.8rem, 1.55vw, 2.1rem);
+}
+.contact-icons {
+  display: flex;
+  gap: 0.65rem;
+}
+.contact-icons .round {
+  border-color: #ffffff5c;
+}
+.contact-icons button:nth-child(2):hover {
+  background: #0d9159;
+  border-color: #0d9159;
+}
+footer button:hover:not(.round, .action) {
+  color: #83bdff;
+}
+.copyright {
+  color: #becce4;
+  font-size: 0.88rem;
+  padding: 1.2rem 0;
+}
+.copyright button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
