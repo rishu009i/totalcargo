@@ -2,6 +2,7 @@ import { findRequest, saveRequest } from "#request-store";
 import { z } from "zod";
 import { indiaDate, services, vehicles } from "../../catalog";
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const text = (max=100) => z.string().trim().min(1).max(max);
 const contact = z.object({

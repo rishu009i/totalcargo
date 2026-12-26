@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Phone, ArrowUpRight, ArrowDown, Menu, X, ArrowRight, PackageSearch, Mail, ScanLine, Pause, Play, ArrowUp } from "lucide-react";
-import { articles, services, demoId, type Route, type Receipt } from "./catalog";
+import { Phone, ArrowUpRight, Truck, Menu, X, ArrowRight, PackageSearch, Mail, ScanLine, Pause, Play, ArrowUp } from "lucide-react";
+import { articles, cities, services, demoId, type Route, type Receipt } from "./catalog";
 import { Modal, Calculator, Booking, MessageForm, ThankYou, Tracking, type Channel, type Plan } from "./tools";
+import { RouteFields } from "./route-fields";
 import { Figures, Railway, useMotion, ServiceDeck, QuoteSeal, ServicePhoto } from "./motion";
 
 function Logo(){
   return <span className="brand">
-    <svg viewBox="0 0 60 46" aria-hidden="true" fill="currentColor">
-      <path d="M0 3.5h59l-6 9H8zM10 16h24L22.5 42H11l7.5-17H16zm29 0h12l-5.5 9H35z"/>
+    <svg viewBox="0 0 42 36" aria-hidden="true" fill="currentColor">
+      <path d="M13 1h28l-4.1 9H9zM9 13h28l-4.1 9H5zM5 25h28l-4.1 9H1z"/>
     </svg>
     <span><span className="brand-word">Total<b>cargo</b></span><span className="byline">by Fast Logistics</span></span>
   </span>
@@ -39,6 +40,7 @@ export default function Home(){
   const [layer,show]=useState<Layer>(null);
   const [menu,toggleMenu]=useState(false);
   const [paused,pause]=useState(false);
+  const [section,setSection]=useState("home");
   const [reference,refChange]=useState("");
   const [route,move]=useState<Route>({from:"",to:""});
   const [plan,setPlan]=useState<Plan>(initialPlan);
@@ -49,7 +51,20 @@ export default function Home(){
   const [prior,setPrior]=useState<Layer>(null);
   const header=useRef<HTMLElement>(null);
   const openMenu=useRef<HTMLButtonElement>(null);
-  useMotion();
+  useMotion(paused);
+  useEffect(()=>{
+    const blocks=["home","services","about"].map(id=>document.getElementById(id)!);
+    function active(){
+      const current=blocks.find(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.top <= window.innerHeight*.3 && rect.bottom > window.innerHeight*.3;
+      });
+      setSection(current?.id??"");
+    }
+    active();
+    window.addEventListener("scroll",active,{passive:true});
+    return ()=>window.removeEventListener("scroll",active);
+  },[]);
   useEffect(()=>{
     const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"&&menu){toggleMenu(false);openMenu.current?.focus()}};
     const outside=(e:Event)=>{if(!header.current?.contains(e.target as Node))toggleMenu(false)};
@@ -78,7 +93,7 @@ export default function Home(){
       <div className="wrap header-row">
         <a href="#home" aria-label="Totalcargo home" onClick={e=>{e.preventDefault();navigate("home")}}><Logo/></a>
         <nav id="nav" aria-label="Main navigation">
-          {navigation.map(([id,label])=><button key={id} className="caps" onClick={()=>navigate(id)}>{label}</button>)}
+          {navigation.map(([id,label])=><button key={id} aria-current={section===id?"location":undefined} className="caps" onClick={()=>navigate(id)}>{label}</button>)}
         </nav>
         {trackButton}
         <button className="menu-btn" ref={openMenu} aria-label={menu?"Close navigation":"Open navigation"} aria-controls="nav" aria-expanded={menu} onClick={()=>toggleMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
@@ -86,54 +101,58 @@ export default function Home(){
     </header>
     <main>
       <section id="home" className="hero" aria-labelledby="headline">
-        <Railway/>
-        <div className="hero-title">
-          <h1 id="headline" className="title">{["Logistics","that works","as hard as","you do."].map((line,i)=><span key={i}><span>{line}</span>{i<3?" ":null}</span>)}</h1>
-        </div>
-        <div className="hero-base wrap">
-          <div className="explore">
-            <button className="caps" onClick={()=>navigate("about")}><span className="round"><ArrowDown size={18}/></span><span>Scroll to explore</span></button>
+        <div className="wrap hero-content">
+          <div className="hero-copy">
+            <h1 id="headline">Book a truck<br/>across <span>India.<svg viewBox="0 0 174 16" aria-hidden="true" preserveAspectRatio="none">
+              <path d="M3 12 Q78 -1 170 8" stroke="currentColor" strokeWidth="6" strokeLinecap="round" fill="none" pathLength="1"/>
+            </svg></span></h1>
+            <p>Compare freight rates across {cities.length} cities.</p>
           </div>
-          <div className="benefits">
-            <div><h2>One point of<br/>contact</h2><p>One team handles your freight from the first quote to delivery.</p></div>
-            <div><h2>End-to-end<br/>tracking</h2><p>Follow your shipment from pickup to drop with one tracking ID.</p></div>
+          <div className="hero-scene">
+            <img src="/assets/totalcargo.webp" width="1672" height="941" fetchPriority="high"
+              alt="A white Totalcargo truck with a blue container on a highway near Mumbai" draggable="false"/>
           </div>
-          <QuoteSeal onClick={estimate}/>
+          <form className="route-card" aria-label="Plan your shipment" onSubmit={e=>{e.preventDefault();estimate()}}>
+            <h2><Truck aria-hidden="true" size={26}/>Need a full truck?</h2>
+            <RouteFields route={route} change={changeRoute}/>
+            <button type="submit" className="primary">Get price estimate <ArrowRight size={20}/></button>
+          </form>
         </div>
-        <button className="pause" onClick={()=>pause(!paused)} aria-label={paused?"Play animations":"Pause animations"} title={paused?"Play animations":"Pause animations"}>{paused?<Play/>:<Pause/>}</button>
+        <button className="pause" type="button" onClick={()=>pause(!paused)} aria-label={paused?"Play animations":"Pause animations"} title={paused?"Play animations":"Pause animations"}>{paused?<Play/>:<Pause/>}</button>
       </section>
+      <ServiceDeck onOpen={i=>{selectService(i);show("service")}} onQuote={estimate}/>
       <section id="about" className="about">
         <div className="wrap about-block">
           <div className="about-copy">
-            <div><div className="kicker">About us</div><p>Totalcargo is the truck booking platform from Fast Logistics. We move everything from a few cartons across town to a full truckload across India.</p></div>
-            <div><div className="kicker">Fast Logistics</div><p>Compare truck sizes and freight costs for your route. Choose a pickup time, tell us what needs moving and keep track of your request in one place.</p></div>
+            <div className="kicker">About us</div>
+            <h2 className="title">Freight by Fast Logistics</h2>
+            <p>Totalcargo is the truck booking platform from Fast Logistics. Plan a local delivery for a few cartons or reserve an entire truck for an intercity shipment.</p>
+            <p>Compare truck sizes and freight costs, choose a pickup time and keep track of your request with one reference number.</p>
+            <button className="action" onClick={()=>navigate("freight")}>Compare freight rates <ArrowRight size={19}/></button>
           </div>
-          <div className="suspension">
-            <h2 className="title">About us</h2>
-            <div className="lower" aria-hidden="true"><div className="rig">
-              <i/><i/><img alt="" width="1254" height="1254" draggable="false" src="/assets/box.webp"/>
+          <div className="suspension" aria-hidden="true">
+            <div className="lower"><div className="rig">
+              <i/><i/><img alt="" width="1254" height="1254" draggable="false" loading="lazy" src="/assets/box.webp"/>
             </div></div>
           </div>
-          <div className="bands caps">{["Full load","Part load","Container","Heavy cargo","Intercity","Last mile"].map((s,i)=><button key={s} onClick={()=>{selectService([0,1,2,3,5,4][i]);show("service")}}>{s}</button>)}</div>
         </div>
         <Figures/>
       </section>
-      <ServiceDeck onOpen={i=>{selectService(i);show("service")}} onQuote={estimate}/>
       <section id="heavy" className="crane" aria-label="Heavy cargo">
         <img src="/assets/skycrane.webp" width="1922" height="818" alt="Orange crane lifting hook against the morning sky" loading="lazy"/>
         <div className="wrap crane-copy">
-          <h2 className="title">Built for<br/>heavy lifting.</h2>
+          <h2 className="title">Moving heavy cargo?</h2>
           <QuoteSeal onClick={estimate}/>
-          <h3 className="title">Made for<br/>your supply chain.</h3>
+          <button className="action" onClick={()=>{selectService(3);show("service")}}>Explore heavy transport <ArrowUpRight size={19}/></button>
         </div>
       </section>
       <section id="process" className="process">
         <div className="wrap process-content">
           <div className="how">
-            <div className="kicker">The process</div>
-            <h2 className="title">How it<br/>works</h2>
+            <Railway/>
+            <h2 className="title">How it works</h2>
             <p>Four steps from a freight estimate to the final handover.</p>
-            <button className="start caps" onClick={estimate}>Start a shipment <span><ArrowUpRight/></span></button>
+            <button className="start caps" onClick={estimate}>Start a shipment <span><ArrowUpRight size={19}/></span></button>
           </div>
           <ol>{processSteps.map(([step,text],i)=><li key={step}><span className="caps">0{i+1}</span><h3>{step}</h3><p>{text}</p></li>)}</ol>
         </div>
@@ -144,14 +163,12 @@ export default function Home(){
     </main>
     <footer id="contact">
       <div className="wrap">
-        <div className="kicker">Ready when you are</div>
         <div className="closeout">
-          <h2 className="title">Let’s move<br/><span>your freight.</span></h2>
-          <QuoteSeal onClick={estimate}/>
-        </div>
-        <div className="end-message">
-          <p>Tell us what you’re shipping, where it’s going and when you need it there.</p>
-          <button className="caps" onClick={()=>navigate("contact")}>Contact us <ArrowUpRight size={19}/></button>
+          <div>
+            <h2 className="title">Let’s move your freight.</h2>
+            <p>Tell us where your goods need to go and when.</p>
+          </div>
+          <button className="action" onClick={()=>navigate("contact")}>Contact us <ArrowUpRight size={19}/></button>
         </div>
         <div className="footer-grid">
           <a aria-label="Totalcargo home" href="#home"><Logo/></a>

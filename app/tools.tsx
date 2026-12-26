@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode, type FormEvent } from "react";
 import { Calculator as Calc, Check, CircleCheck, Clipboard, Headphones, Info, PackageSearch, Truck, X, Scale, LoaderCircle, Mail } from "lucide-react";
-import { currency, rateFor, roadDistance, services, vehicles, indiaDate, demoId, type Route, type Receipt } from "./catalog";
+import { currency, roadDistance, services, vehicles, indiaDate, demoId, type Route, type Receipt } from "./catalog";
+import { quoteTrucks } from "./freight";
 import { RouteFields } from "./route-fields";
 
 export type Channel="Phone"|"WhatsApp"|"Email";
@@ -33,6 +34,30 @@ function Heading({icon,title,sub}:{icon:ReactNode;title:string;sub?:string}){
 
 const vehicleOptions=vehicles.map((v,i)=><option key={v.name} value={i}>{v.name} · {v.capacity} t</option>);
 
+// Send only distance and weight to the rate API. A slow response for a
+// previous route should never replace the current quote.
+function useRates(km:number,weight:number) {
+  const [rates,setRates]=useState<{key:string;options:ReturnType<typeof quoteTrucks>}>();
+  const key=km+"/"+weight;
+  useEffect(()=>{
+    if(!km)return;
+    const controller=new AbortController();
+    const timer=setTimeout(async()=>{
+      try {
+        const response=await fetch("/api/freight",{
+          method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({distance:km,weight})
+        });
+        if(!response.ok)return;
+        const result=await response.json() as {options:ReturnType<typeof quoteTrucks>};
+        if(!controller.signal.aborted && Array.isArray(result.options))setRates({key,options:result.options});
+      } catch { /* Keep the instant offline demo estimate. */ }
+    },180);
+    return ()=>{clearTimeout(timer);controller.abort()};
+  },[km,weight,key]);
+  return rates?.key===key?rates.options:quoteTrucks(km,weight);
+}
+
 export function Calculator({compare,route,change,plan,update,choose,switchTab}:{
   compare:boolean;route:Route;change:(v:Route)=>void;plan:Plan;update:(p:Plan)=>void;choose:(p:Plan)=>void;switchTab:()=>void;
 }){
@@ -42,13 +67,15 @@ export function Calculator({compare,route,change,plan,update,choose,switchTab}:{
   const weight=Number(plan.weight);
   const full=!!(route.from.trim()&&route.to.trim());
   const valid=!!(full&&km>=1&&km<=10000&&weight>=0.01&&weight<=3000);
-  const num=(i:number)=>Math.max(1,Math.ceil(weight/vehicles[i].capacity));
-  const options=vehicles.map((v,i)=>({...v,index:i,price:rateFor(km,i,num(i)),qty:num(i)}))
-    .filter(v=>v.qty<=100).sort((a,b)=>a.price-b.price);
+  const options=useRates(valid?km:0,weight);
   const selected=plan.vehicle;
-  const qty=num(selected);
+  const chosen=options.find(o=>o.index===selected);
+  const qty=chosen?.qty??101;
   const [showHelp,setShowHelp]=useState(false);
-  function request(i:number){choose({...plan,vehicle:i,count:String(num(i)),distance:String(km)})}
+  function request(i:number){
+    const option=options.find(o=>o.index===i);
+    if(option)choose({...plan,vehicle:i,count:String(option.qty),distance:String(km)});
+  }
   return <>
     <Heading title={compare?"Freight check":"Freight calculator"} icon={compare?<Scale/>:<Calc/>}/>
     <form className="calc-form" onSubmit={e=>{e.preventDefault();if(valid&&qty<=100)request(selected)}}>
@@ -67,10 +94,10 @@ export function Calculator({compare,route,change,plan,update,choose,switchTab}:{
           <Truck size={24}/><span><strong>{v.name}</strong><small>{v.qty} × {v.capacity} t</small></span><b>{currency(v.price)}</b>
         </button>)}</div>
       </>}
-      {!valid&&<div className="empty"><Info size={19}/>{!full?"Enter both cities for a freight estimate.":!km||km>10000||km<1?"Enter a distance from 1 to 10,000 km.":"Enter a load from 0.01 to 3,000 tonnes."}</div>}
+      {!valid&&<div className="empty"><Info size={19}/>{!full?"Enter both cities for a freight estimate.":!km||km>10000||km<1?"Enter a road distance from 1 to 10,000 km or choose cities from the list.":"Enter a load from 0.01 to 3,000 tonnes."}</div>}
       {valid&&!compare&&(qty>100?<div className="empty">Select a larger vehicle for this load.</div>:<div className="estimate" aria-live="polite">
           <div><strong>Estimated freight</strong><span>{qty} × {vehicles[selected].name} · {km.toLocaleString("en-IN")} km</span></div>
-          <b>{currency(rateFor(km,selected,qty))}</b>
+          <b>{currency(chosen?.price??0)}</b>
       </div>)}
       <p className="disclaimer">Demo rates only. Tolls, taxes and handling are excluded. <button type="button" className="text-btn" aria-expanded={showHelp} onClick={()=>setShowHelp(!showHelp)}>{showHelp?"Hide details":"How it works"}</button></p>
       {showHelp&&<div className="formula">Each truck costs a base fare plus a per-kilometre charge. We round the truck count up to cover the total load.
